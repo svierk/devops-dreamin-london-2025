@@ -21,6 +21,13 @@ jobs:
   validation:
     name: Validation
     runs-on: ubuntu-latest
+    # Every run deploys to and tests in the same org, and Salesforce refuses a
+    # test run while another one is queued there. Runs of this job wait for each
+    # other instead of overlapping; none is cancelled, so a merge to main is
+    # always validated.
+    concurrency:
+      group: salesforce-org
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
