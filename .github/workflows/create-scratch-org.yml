@@ -80,7 +80,7 @@ jobs:
 
       - name: Create Scratch Org
         id: scratch
-        uses: svierk/sfdx-create-scratch-org@v1.3.4
+        uses: svierk/sfdx-create-scratch-org@v1.4.0
         with:
           alias: scratch-${{ github.run_id }}
           name: ${{ inputs.name }}
@@ -90,6 +90,9 @@ jobs:
           definition-file: config/project-scratch-def.json
           target-dev-hub: devhub
           duration-days: ${{ inputs.lifespan }}
+          # The Dev Hub logs in through an external client app, which the scratch
+          # org signup can't replicate - the CLI's own connected app sets it up.
+          signup-connected-app: PlatformCLI
           wait: 10
 
       - name: Package Installation
