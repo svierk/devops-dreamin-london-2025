@@ -21,6 +21,15 @@ jobs:
   validation:
     name: Validation
     runs-on: ubuntu-latest
+    # Every run deploys to and tests in the same org, and Salesforce refuses a
+    # test run while another one is queued there. Runs wait for each other
+    # instead of overlapping. None is cancelled: with queue: max, GitHub keeps
+    # every waiting run instead of only the latest, so a merge to main is always
+    # validated.
+    concurrency:
+      group: salesforce-org
+      cancel-in-progress: false
+      queue: max
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -72,7 +81,7 @@ jobs:
           test-level: ${{ github.event_name == 'pull_request' && 'RunLocalTests' || '' }}
 
       - name: Run Tests
-        uses: svierk/sfdx-run-tests@v1.5.0
+        uses: svierk/sfdx-run-tests@v1.6.0
         with:
           apex: true
           lwc: true
