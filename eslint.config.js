@@ -1,8 +1,6 @@
 'use strict';
 
 const { defineConfig } = require('eslint/config');
-const eslintJs = require('@eslint/js');
-const jestPlugin = require('eslint-plugin-jest');
 const salesforceLwcConfig = require('@salesforce/eslint-config-lwc/recommended');
 const i18n = require('@salesforce/eslint-config-lwc/i18n');
 const globals = require('globals');
@@ -43,29 +41,5 @@ module.exports = defineConfig([
       '@locker/locker/distorted-element-shadow-root-getter': 'off',
       'max-lines-per-function': 'off'
     }
-  },
-
-  // Jest mocks configuration
-  {
-    files: ['force-app/test/jest-mocks/**/*.js'],
-    languageOptions: {
-      sourceType: 'module',
-      ecmaVersion: 'latest',
-      globals: { ...globals.node, ...globals.es2021, ...jestPlugin.environments.globals.globals }
-    },
-    plugins: { eslintJs },
-    extends: ['eslintJs/recommended']
-  },
-
-  // UTAM tests configuration
-  {
-    files: ['force-app/test/utam/**/*.js'],
-    languageOptions: {
-      sourceType: 'module',
-      ecmaVersion: 'latest',
-      globals: { ...globals.node, ...globals.es2021, ...globals.jasmine, utam: 'readonly', browser: 'readonly' }
-    },
-    plugins: { eslintJs },
-    extends: ['eslintJs/recommended']
   }
 ]);
