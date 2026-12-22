@@ -14,7 +14,7 @@ One of the biggest challenges in implementing modern DevOps practices in the Sal
 
 You can find the [Self-Service in the Actions tab of this repo](https://github.com/svierk/devops-dreamin-london-2025/actions/workflows/create-scratch-org.yml) which allows you to request a new Scratch Org by entering simple parameters as configuration via the following form:
 
-<img src="./self-service.png" alt="preview" width="300">
+<img src="./self-service.webp" alt="preview" width="300">
 
 The implementation in the associated [create-scratch-org.yml](https://github.com/svierk/devops-dreamin-london-2025/blob/main/.github/workflows/create-scratch-org.yml) file is located in the `.github` directory under `workflows`. This includes the definition of necessary process steps such as authorizing the DevHub, creating the org, installing packages, and provisioning test data.
 
