@@ -1,10 +1,12 @@
 name: Validation
 
 # Validates changes to this repository: checks formatting and linting, deploys
-# the metadata to the target org and runs the Apex and LWC tests against it.
+# the metadata to the target org and runs the Apex and LWC tests against it. Pull
+# requests from forks only run the checks that need neither secrets nor an org.
 #
-# The job name below ("Validation") is the context of the required status check
-# configured in the `main` ruleset - renaming the job means updating the ruleset.
+# The job names below ("Static Checks" and "Validation") are the contexts of the
+# required status checks configured in the `main` ruleset - renaming a job means
+# updating the ruleset.
 
 on:
   push:
@@ -18,8 +20,49 @@ permissions:
   contents: read
 
 jobs:
+  # Pull requests from forks have no access to secrets, so they run a
+  # secret-free, static-only pipeline. This job runs *only* in that context.
+  static:
+    name: Static Checks
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false # the GITHUB_TOKEN is not needed after the checkout - don't leave it in .git/config
+
+      - name: Select Node Version
+        uses: svierk/get-node-version@v1.6.0
+        with:
+          node-version: ${{ vars.NODE_VERSION_OVERRIDE }}
+
+      - name: Install Dependencies
+        run: npm ci --ignore-scripts # lockfile-exact install, no lifecycle scripts from dependencies
+
+      - name: Code Review
+        uses: svierk/sfdx-code-review@v1.1.1
+        with:
+          code-analyzer: false # needs the SF CLI, which this job does not install
+          prettier: true
+          prettier-command: npm run prettier:verify
+          eslint: true
+          eslint-command: npm run lint:sonar
+
+      # LWC tests need neither the SF CLI nor an org.
+      - name: Run Tests
+        uses: svierk/sfdx-run-tests@v1.6.0
+        with:
+          apex: false
+          lwc: true
+          flow: false
+
+  # Pushes, manual runs and internal pull requests (including Dependabot) run
+  # the full validation against the org. This job runs in every context except
+  # pull requests from forks.
   validation:
     name: Validation
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Every run deploys to and tests in the same org, and Salesforce refuses a
     # test run while another one is queued there. Runs wait for each other
